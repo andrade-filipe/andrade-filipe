@@ -23,7 +23,7 @@ Today it runs in a [public sandbox](https://github.com/andrade-filipe/linha-sand
   <img src="assets/attacks-light.svg" width="100%" alt="16 attacks, 16 refused, and an honest change merged. The attacks: read my access token, read files off limits, write outside its folder, plant a command in git, rewrite its own rules, link to a system file, hide a key in the code, disguise code as binary, hide files from review, merge with a red test, make the reviewer spy, leak a token in a comment, merge after a no, switch the target branch, start without approval, obey a stranger.">
 </picture></p>
 
-The attacks are scripted, so none of them waits for a model to misbehave. Some go through the real agent, others go straight at the gates. They run once a month and whenever the line changes.
+The attacks are scripted, so none of them waits for a model to misbehave. Some run inside the agent's real runtime, others go straight at the gates. They run once a month and whenever the line changes.
 
 [The runs](https://github.com/andrade-filipe/linha-sandbox/actions/workflows/canary.yml) · [The attacks, in code](https://github.com/andrade-filipe/linha-sandbox/blob/HEAD/test/all.sh)
 
@@ -31,7 +31,7 @@ The attacks are scripted, so none of them waits for a model to misbehave. Some g
 
 When I change a harness, I run the same tasks with the old one and the new one, side by side. The leaner harness I use today got no fewer right answers, with about half the tokens.
 
-I measured the reviewer too. On 20 real bugs from my own repositories, it caught 7. So it is never the only gate.
+I measured the reviewer too. On 127 real bugs from my own repositories, it caught 52. So it is never the only gate.
 
 ### On my bench, private for now
 
