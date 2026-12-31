@@ -7,6 +7,7 @@ The text becomes outlines, so it looks the same on every machine. The images cal
 script, and stand still for people who ask their system for less motion.
 """
 
+import math
 import sys
 from pathlib import Path
 
@@ -18,9 +19,9 @@ FONTS, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 W = 846  # the README column on a desktop profile: 1 unit = 1 pixel there
 
 THEMES = {
-    "dark": dict(panel="#06121f", edge="#123a5a", name="#7AD7FF", accent="#3FC4FF", text="#C8E4F4",
+    "dark": dict(page="#0d1117", panel="#06121f", edge="#123a5a", name="#7AD7FF", accent="#3FC4FF", text="#C8E4F4",
                  dim="#8FB9D4", muted="#4F7F9E", wire="#3B82AE", second="#FF8A7A", track="#2b4a60", halo=.20),
-    "light": dict(panel="#F4FAFE", edge="#CBE1F0", name="#0A3A5C", accent="#0A7FC2", text="#12344D",
+    "light": dict(page="#ffffff", panel="#F4FAFE", edge="#CBE1F0", name="#0A3A5C", accent="#0A7FC2", text="#12344D",
                   dim="#3E6883", muted="#8FB3CA", wire="#7FB2D2", second="#DB4B3A", track="#C4DAE8", halo=.10),
 }
 
@@ -57,7 +58,7 @@ def svg(height, title, desc, body, style=""):
             f'.still{{display:inline}}}}{style}</style>{body}</svg>\n')
 
 
-TRANSLATE = ' type="translate"'
+TRANSLATE, SCALE = ' type="translate"', ' type="scale"'
 
 
 def animate(attr, times, values, total, splines=None, kind="animate", extra=""):
@@ -67,154 +68,81 @@ def animate(attr, times, values, total, splines=None, kind="animate", extra=""):
             f'keyTimes="{keys}" values="{";".join(values)}"{mode}/>')
 
 
-# ---------------------------------------------------------------- the hero: a net that reduces
-# Two mirrored trees of agents. Equal agents that meet by the tip cancel out and their wires join
-# straight through (Lafont, 1997), so three rounds leave eight straight wires.
+# ---------------------------------------------------------------- the hero: an agent inside its harness
+# The star is the agent. The ring is the harness, in four pieces: rules, permissions, tests, approval.
+# Whatever the agent makes has to cross it. What passes stays outside, delivered; the rest goes back.
 
 LOOP = 12.0
-ROUNDS = [(1.3, 1.75, 1.95, 2.65), (3.1, 3.55, 3.75, 4.45), (4.9, 5.35, 5.55, 6.25)]
-RESET = 10.85
-TIMES = [0] + [t for r in ROUNDS for t in r] + [RESET, RESET + .001, LOOP]
-HOLD, PULL, FADE, SETTLE = "0 0 1 1", ".5 0 .9 .5", "0 0 1 1", ".2 .7 .2 1"
-SPLINES = [HOLD] + [PULL, FADE, SETTLE, HOLD] * 3 + [HOLD, HOLD]
-DEPTH = (28, 70, 110)      # distance of each level from the centre
-EDGE, HEIGHT, BASE, GAP = 146, 21, 24, 26
+RING, DONE = 76, 119           # radius of the ring, and of the orbit where delivered work rests
+SHOTS = [(.5, -32, 1), (1.85, 128, 1), (3.2, 48, 0), (4.55, 212, 1), (5.9, 30, 1), (7.25, -58, 0), (8.6, 150, 1)]
 
 
-def level_x(level, step):
-    """Distance from the centre at key step 0 to 12, or None once the pair is gone.
-
-    Each round has four steps: rest, meet tip to tip, fade, settle.
-    """
-    r, phase = divmod(step - 1, 4) if step else (0, 0)
-    if step > 12:
-        r, phase = 3, 0
-    done = r if phase < 3 else r + 1            # rounds whose annihilation has finished
-    if phase in (1, 2) and level == r:
-        return HEIGHT / 2                        # the pair meets, tip to tip
-    if level < done or (level == r and phase == 3):
-        return None
-    return DEPTH[level - done]
+def polar(r, degrees):
+    a = math.radians(degrees)
+    return f"{n(r * math.cos(a))} {n(r * math.sin(a))}"
 
 
-def net_states():
-    """Position of every agent and both ends of every wire of the left half, for each key step."""
-    leaf_y = [(k - 3.5) * GAP for k in range(8)]
-    y3 = [(leaf_y[2 * k] + leaf_y[2 * k + 1]) / 2 for k in range(4)]
-    y2 = [(y3[2 * k] + y3[2 * k + 1]) / 2 for k in range(2)]
-    ys = [[0.0], y2, y3]
-    steps = list(range(13)) + [12, 0, 0]
-    agents, wires = {}, {}
-    for level in range(3):
-        for i, y in enumerate(ys[level]):
-            track, last = [], DEPTH[level]
-            for s in steps:
-                x = level_x(level, s)
-                gone = x is None or (x == HEIGHT / 2 and (s - 1) % 4 == 2)
-                last = x if x is not None else HEIGHT / 2
-                track.append((last, 0 if gone else 1))
-            agents[level, i] = (y, track)
-    for level in range(1, 4):                    # wires from a child's tip (or a loose end) to its parent
-        for i, y in enumerate(ys[level] if level < 3 else leaf_y):
-            parent_y, parent = agents[level - 1, i // 2]
-            port = parent_y + (-BASE / 4 if i % 2 == 0 else BASE / 4)
-            track = []
-            for k, s in enumerate(steps):
-                start = (agents[level, i][1][k][0] - HEIGHT / 2) if level < 3 else EDGE
-                x, alive = parent[k]
-                if alive:
-                    end = (x + HEIGHT / 2, port)
-                else:                            # the parent is gone: this wire joins its mirror at the centre
-                    fading = (s - 1) % 4 == 2 and (s - 1) // 4 == level - 1
-                    end = (0, (port + y) / 2) if fading else (0, y)
-                if level < 3 and start < end[0]:
-                    start = end[0]
-                track.append((start, y, end[0], end[1]))
-            wires[level, i] = track
-    return agents, wires
-
-
-def wire_path(x0, y0, x1, y1, side):
-    mid = (x0 - x1) / 2
-    return "M" + " ".join(map(n, (side * x0, y0))) + "C" + " ".join(
-        map(n, (side * (x0 - mid), y0, side * (x1 + mid), y1, side * x1, y1)))
+def arc(r, middle, half):
+    return f"M{polar(r, middle - half)}A{r} {r} 0 0 1 {polar(r, middle + half)}"
 
 
 def hero(c):
-    cx, cy, height = 682, 145, 290
-    agents, wires = net_states()
-    colour = [c["accent"], c["second"], c["accent"]]
+    cx, cy, height = 684, 145, 290
+    quarter = [arc(RING, middle, 38) for middle in (-45, 45, 135, 225)]
+    ring = "".join(f'<path d="{q}" fill="none" stroke="{c["wire"]}" stroke-width="5" stroke-linecap="round"/>' for q in quarter)
     live, still = [], []
-    for side in (-1, 1):
-        for track in wires.values():
-            paths = [wire_path(*p, side) for p in track]
-            attrs = f'fill="none" stroke="{c["wire"]}" stroke-width="2"'
-            live.append(f'<path {attrs} d="{paths[0]}">{animate("d", TIMES, paths, LOOP, SPLINES)}</path>')
-            still.append(f'<path {attrs} d="{paths[0]}"/>')
-    for level in range(3):
-        start, meet, gone, settle = ROUNDS[level]
-        born = 0 if level == 0 else ROUNDS[level - 1][3]
-        for i in range(2 ** level):
-            y, track = agents[level, i]
-            hot = f'stroke="{colour[level]}" stroke-width="3.2" stroke-linecap="round"'
-            tip = DEPTH[0] - HEIGHT / 2
-            line = [f'M{n(-tip)} {n(y)}H{n(tip)}', f'M-.1 {n(y)}H.1']
-            times = [0, max(born - .25, .001), max(born, .002), start, meet, meet + .01, LOOP]
-            shown = ["1" if level == 0 else "0", "1" if level == 0 else "0", "1", "1", "1", "0", "0"]
-            live.append(f'<path {hot} d="{line[0]}" opacity="{shown[0]}">'
-                        f'{animate("opacity", times, shown, LOOP)}'
-                        f'{animate("d", [0, start, meet, LOOP], [line[0], line[0], line[1], line[1]], LOOP)}</path>')
-            if level == 0:
-                still.append(f'<path {hot} d="{line[0]}"/>')
-            flash = [0, meet - .02, meet + .05, gone + .45, LOOP]
-            live.append(f'<circle cx="0" cy="{n(y)}" r="0" fill="none" stroke="{colour[level]}" stroke-width="2.4">'
-                        f'{animate("r", flash, ["2", "2", "4", "30", "30"], LOOP)}'
-                        f'{animate("opacity", flash, ["0", "0", ".95", "0", "0"], LOOP)}</circle>')
-            for side in (-1, 1):
-                shape = f'M{n(-side * HEIGHT / 2)} 0L{n(side * HEIGHT / 2)} {n(-BASE / 2)}V{n(BASE / 2)}Z'
-                look = (f'fill="{c["panel"]}" stroke="{colour[level]}" stroke-width="2.4" stroke-linejoin="round"')
-                tint = f'<path d="{shape}" {look}/><path d="{shape}" fill="{colour[level]}" fill-opacity=".28"/>'
-                spots = [f"{n(side * x)} {n(y)}" for x, _ in track]
-                live.append(f'<g transform="translate({spots[0]})">{tint}'
-                            f'{animate("transform", TIMES, spots, LOOP, SPLINES, "animateTransform", TRANSLATE)}'
-                            f'{animate("opacity", TIMES, [str(a) for _, a in track], LOOP, SPLINES)}</g>')
-                still.append(f'<g transform="translate({spots[0]})">{tint}</g>')
-    for k in range(8):                           # the answer: light runs twice down eight straight wires
-        y, first = (k - 3.5) * GAP, 6.35 + k * .11
-        run = [0, first, first + 1.15, first + 1.9, first + 3.05, LOOP]
-        offsets = ["36", "36", "-294", "36", "-294", "-294"]
-        ease = [HOLD, ".4 0 .6 1", "0 0 0 1", ".4 0 .6 1", HOLD]
-        blink = [0] + [first + d for d in (0, .1, 1.05, 1.15, 1.9, 2, 2.95, 3.05)] + [LOOP]
-        live.append(f'<path d="M{-EDGE} {n(y)}H{EDGE}" stroke="{c["name"]}" stroke-width="2.6" stroke-linecap="round" '
-                    f'stroke-dasharray="34 900" stroke-dashoffset="36">'
-                    f'{animate("stroke-dashoffset", run, offsets, LOOP, ease)}'
-                    f'{animate("opacity", blink, list("0011001100"), LOOP)}</path>')
-    breathe = animate("opacity", [0, 10.3, 10.8, 10.95, 11.6, LOOP], ["1", "1", "0", "0", "1", "1"], LOOP)
+    for start, angle, passes in SHOTS:
+        colour = c["accent"] if passes else c["second"]
+        inside, piece = RING - 15, quarter[int(((angle + 90) % 360) // 90)]
+        there, judged = start + .5, start + .85
+        if passes:
+            times = [0, start, there, judged, judged + .6, 11.2, 11.7, LOOP]
+            radii, shown = (20, 20, inside, inside, DONE, DONE, DONE, DONE), "01111100"
+        else:
+            times = [0, start, there, judged + .15, judged + .75, judged + .95, LOOP]
+            radii, shown = (20, 20, inside, inside, 20, 20, 20), "0111100"
+        ease = [".3 0 .5 1"] * (len(times) - 1)
+        spots = [polar(r, angle) for r in radii]
+        blink = [0, start, start + .12] + times[3:]
+        live.append(f'<circle r="6.5" fill="{c["name"]}" opacity="0" transform="translate({spots[0]})">'
+                    f'{animate("transform", times, spots, LOOP, ease, "animateTransform", TRANSLATE)}'
+                    f'{animate("fill", [0, there, judged - .1, LOOP], [c["name"], c["name"], colour, colour], LOOP)}'
+                    f'{animate("opacity", blink, ["0", "0"] + list(shown[2:]), LOOP)}</circle>')
+        glow = [0, there, judged - .1, judged + .35, judged + .9, LOOP]
+        live.append(f'<path d="{piece}" fill="none" stroke="{colour}" stroke-width="7" stroke-linecap="round" opacity="0">'
+                    f'{animate("opacity", glow, list("001100"), LOOP)}</path>')
+        rest = polar(DONE if passes else inside, angle)
+        still.append(f'<circle r="6.5" fill="{colour}" transform="translate({rest})"/>')
+    star = "M0 -27C3 -9 9 -3 27 0C9 3 3 9 0 27C-3 9 -9 3 -27 0C-9 -3 -3 -9 0 -27Z"
+    beats, sizes = [0], ["1"]                    # it beats once for each thing it makes
+    for start, _, _ in SHOTS:
+        beats += [start - .2, start + .05, start + .45]
+        sizes += ["1", "1.2", "1"]
+    agent = f'<path d="{star}" fill="{c["name"]}"/>'
+    beat = animate("transform", beats + [LOOP], sizes + ["1"], LOOP, None, "animateTransform", SCALE)
+    live.append(f'<circle r="20" fill="{c["panel"]}"/><g>{agent}{beat}</g>')
+    still.append(f'<circle r="20" fill="{c["panel"]}"/>{agent}')
     x = 38
     cursor = x + 22 + 22 * 15.6 + 8
     body = (
         f'<defs><radialGradient id="h"><stop offset="0" stop-color="{c["accent"]}" stop-opacity="{c["halo"]}"/>'
-        f'<stop offset="1" stop-color="{c["accent"]}" stop-opacity="0"/></radialGradient>'
-        f'<linearGradient id="e"><stop offset="0" stop-color="#000"/><stop offset=".14" stop-color="#fff"/>'
-        f'<stop offset=".86" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>'
-        f'<mask id="m" maskUnits="userSpaceOnUse" x="{-EDGE - 4}" y="-140" width="{2 * EDGE + 8}" height="280">'
-        f'<rect x="{-EDGE - 4}" y="-140" width="{2 * EDGE + 8}" height="280" fill="url(#e)"/></mask></defs>'
+        f'<stop offset="1" stop-color="{c["accent"]}" stop-opacity="0"/></radialGradient></defs>'
         f'<rect x=".75" y=".75" width="{W - 1.5}" height="{height - 1.5}" rx="14" fill="{c["panel"]}" '
         f'stroke="{c["edge"]}" stroke-width="1.5"/>'
         f'<circle cx="{cx}" cy="{cy}" r="142" fill="url(#h)"/>'
         + REGULAR.draw("$", x, 76, 21, c["accent"]) + REGULAR.draw("whoami", x + 25.2, 76, 21, c["dim"])
         + BOLD.draw("Filipe Andrade", x - 3, 142, 58, c["name"])
-        + REGULAR.draw("Software engineer", x, 193, 26, c["text"])
+        + REGULAR.draw("Software engineer, AI agents", x, 193, 26, c["text"])
         + f'<path d="M{x + 1} 211.500V226.500L{x + 14} 219Z" fill="{c["second"]}"/>'
         + REGULAR.draw("from problem to impact", x + 22, 228, 26, c["text"])
         + f'<g fill="{c["accent"]}"><rect class="still" x="{n(cursor)}" y="207" width="13" height="25"/>'
         f'<rect class="live" x="{n(cursor)}" y="207" width="13" height="25"><animate attributeName="opacity" dur="1.2s" '
         f'repeatCount="indefinite" calcMode="discrete" keyTimes="0;.55" values="1;0"/></rect></g>'
-        f'<g transform="translate({cx} {cy})" mask="url(#m)"><g class="live">{breathe}{"".join(live)}</g>'
+        f'<g transform="translate({cx} {cy})">{ring}<g class="live">{"".join(live)}</g>'
         f'<g class="still">{"".join(still)}</g></g>')
-    return svg(height, "Filipe Andrade, software engineer: from problem to impact",
-               "Beside the name, two mirrored trees of interaction combinators meet and cancel out, round by round, "
-               "until only straight wires are left.", body)
+    return svg(height, "Filipe Andrade, software engineer, AI agents: from problem to impact",
+               "Beside the name, a star, the agent, inside a ring, its harness. What the agent makes has to cross "
+               "the ring: most of it is delivered outside, and what breaks a rule goes back.", body)
 
 
 # ---------------------------------------------------------------- 8h15 against 3m30, to scale
@@ -222,85 +150,96 @@ def hero(c):
 def query(c):
     left, full, before, after = 128, W - 128 - 2, 495.0, 3.5
     small = full * after / before                # both bars share one scale, so this one is 5 units wide
-    loop, run = 12.5, 8.25                       # one second here is one hour there
-    rows = (4, 60)
-
-    def bar(y, w, fill, inner=""):
-        return f'<rect x="{left}" y="{y}" width="{n(w)}" height="40" rx="3" fill="{fill}">{inner}</rect>'
-
-    grow = animate("width", [0, .15, .15 + run, loop - .3, loop - .299, loop], ["0", "0", n(full), n(full), "0", "0"], loop)
-    body = (
-        BOLD.draw("8h15", 0, rows[0] + 31, 34, c["dim"]) + BOLD.draw("3m30", 0, rows[1] + 31, 34, c["accent"])
-        + bar(rows[0], full, c["track"])
-        + f'<g class="live">{bar(rows[0], full, c["muted"], grow)}</g>'
-        + f'<g class="still">{bar(rows[0], full, c["muted"])}</g>' + bar(rows[1], small, c["accent"])
-        + REGULAR.draw("before", left + 18, rows[0] + 29, 25, c["text"])
-        + REGULAR.draw("after", left + 18, rows[1] + 29, 25, c["text"]))
+    body = ""
+    for y, size, clock, name, fill, ink in ((4, full, "8h15", "before", c["muted"], c["dim"]),
+                                            (60, small, "3m30", "after", c["accent"], c["accent"])):
+        body += (BOLD.draw(clock, 0, y + 31, 34, ink)
+                 + f'<rect x="{left}" y="{y}" width="{n(size)}" height="40" rx="3" fill="{fill}"/>'
+                 + REGULAR.draw(name, left + 18, y + 29, 26, c["panel"] if size == full else c["text"]))
     return svg(106, "One production query, before and after, drawn to scale",
                "Before: 8 hours 15 minutes. After: 3 minutes 30 seconds.", body)
-
-
-# ---------------------------------------------------------------- one dot, one run
-
-def runs(c):
-    step, cols, lines = 6.7, 40, 23
-    block, gap = cols * step, (W - 3 * cols * step) / 2
-    body = (f'<defs><pattern id="p" width="{step}" height="{step}" patternUnits="userSpaceOnUse">'
-            f'<circle cx="{step / 2}" cy="{step / 2}" r="2.25" fill="{c["accent"]}"/></pattern></defs>')
-    for k, workers in enumerate((2, 4, 8)):
-        x = k * (block + gap)
-        body += (f'<g transform="translate({n(x)} 4)"><rect width="{n(block)}" height="{n(lines * step)}" fill="url(#p)"/></g>'
-                 + BOLD.draw(f"{workers} workers", x + 1, 192, 24, c["text"])
-                 + REGULAR.draw("920 runs", x + block - 1, 192, 20, c["dim"], "end"))
-    return svg(202, "2,760 runs, no mismatch",
-               "One dot per run: 920 runs with 2 workers, 920 with 4 and 920 with 8. All dots have the same colour, "
-               "because every run matched the single-machine result.", body)
 
 
 # ---------------------------------------------------------------- the line an AI agent works on
 
 def line(c):
     spots = [("issue", 58), ("agent", 240), ("checks", 423), ("review", 606), ("main", 788)]
-    y, loop = 60, 10.0
+    y, me, loop = 72, 158, 12.0
     xs = [x for _, x in spots]
-    body = f'<path d="M{xs[0]} {y}H{xs[4]}" stroke="{c["muted"]}" stroke-width="2.5"/>'
-    body += (f'<path d="M{xs[2]} {y - 21}C{xs[2]} {y - 48} {xs[1]} {y - 48} {xs[1]} {y - 26}" fill="none" '
-             f'stroke="{c["second"]}" stroke-width="2.5" stroke-dasharray="3 7" stroke-linecap="round"/>'
-             f'<path d="M{xs[1] - 6} {y - 34}L{xs[1]} {y - 25}L{xs[1] + 6} {y - 34}" fill="none" stroke="{c["second"]}" '
-             f'stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>')
-    glow = {2: ([0, 2.3, 2.45, 3.1, 3.4, 5.3, 5.45, 6.1, 6.4, loop], [0, 0, 1, 1, 0, 0, 1, 1, 0, 0]),
-            3: ([0, 6.7, 6.85, 7.4, 7.7, loop], [0, 0, 1, 1, 0, 0]),
-            4: ([0, 8.1, 8.25, 9.4, 9.7, loop], [0, 0, 1, 1, 0, 0])}
+    dots = 'fill="none" stroke-width="2.5" stroke-dasharray="3 7" stroke-linecap="round"'
+    tip = 'fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"'
+    low = y + 64                                 # how deep the way back goes
+    body = (f'<path d="M{xs[0]} {y}H{xs[4]}" stroke="{c["muted"]}" stroke-width="2.5"/>'
+            f'<path d="M{xs[2]} {y + 23}C{xs[2]} {low} {xs[1]} {low} {xs[1]} {y + 28}" {dots} stroke="{c["second"]}"/>'
+            f'<path d="M{xs[1] - 6} {y + 36}L{xs[1]} {y + 27}L{xs[1] + 6} {y + 36}" {tip} stroke="{c["second"]}"/>'
+            f'<path d="M{xs[3]} {y + 23}V{me - 24}" {dots} stroke="{c["accent"]}"/>')
+    on = {2: [(2.35, 3.0), (5.3, 5.95)], 3: [(6.65, 7.2), (9.0, 9.4)], 4: [(10.1, 11.2)]}
     for k, (name, x) in enumerate(spots):
-        body += f'<circle cx="{x}" cy="{y}" r="17" fill="{c["panel"]}" stroke="{c["accent"] if k else c["muted"]}" stroke-width="2.5"/>'
-        if k in glow:
-            times, values = glow[k]
-            body += (f'<g class="live"><circle cx="{x}" cy="{y}" r="17" fill="{c["accent"]}" opacity="0">'
-                     f'{animate("opacity", times, [str(v) for v in values], loop)}</circle></g>')
-        body += REGULAR.draw(name, x, y + 52, 25, c["text"], "middle")
-    red = [0, 2.3, 2.31, 2.45, 3.1, 3.4, loop]
-    body += (f'<g class="live"><circle cx="{xs[2]}" cy="{y}" r="17" fill="{c["second"]}" opacity="0">'
-             f'{animate("opacity", red, ["0", "0", "0", "1", "1", "0", "0"], loop)}</circle></g>')
+        body += (f'<circle cx="{x}" cy="{y}" r="17" fill="{c["panel"]}" stroke="{c["accent"] if k else c["muted"]}" '
+                 f'stroke-width="2.5"/>' + REGULAR.draw(name, x, y - 36, 26, c["text"], "middle"))
+        for i, (a, b) in enumerate(on.get(k, [])):
+            failed = k == 2 and i == 0
+            body += (f'<g class="live"><circle cx="{x}" cy="{y}" r="17" fill="{c["second" if failed else "accent"]}" opacity="0">'
+                     f'{animate("opacity", [0, a, a + .12, b, b + .3, loop], list("001100"), loop)}</circle></g>')
+    body += (f'<circle cx="{xs[3]}" cy="{me}" r="17" fill="{c["panel"]}" stroke="{c["name"]}" stroke-width="2.5"/>'
+             f'<g class="live"><circle cx="{xs[3]}" cy="{me}" r="17" fill="{c["name"]}" opacity="0">'
+             f'{animate("opacity", [0, 7.75, 7.87, 8.4, 8.7, loop], list("001100"), loop)}</circle></g>'
+             + BOLD.draw("me", xs[3] + 30, me + 9, 26, c["name"]))
     back = []                                    # five points of the curve a failed change follows home
     for k in range(5):
         s = k / 4
         w = ((1 - s) ** 3, 3 * (1 - s) ** 2 * s, 3 * (1 - s) * s * s, s ** 3)
-        back.append((3.15 + .18 * k, (w[0] + w[1]) * xs[2] + (w[2] + w[3]) * xs[1],
-                     w[0] * (y - 21) + (w[1] + w[2]) * (y - 48) + w[3] * (y - 26)))
-    path = [(0, xs[0], y), (.5, xs[0], y), (1.1, xs[1], y), (1.7, xs[1], y), (2.35, xs[2], y), (3.05, xs[2], y)]
-    path += back + [(4.0, xs[1], y), (4.7, xs[1], y), (5.35, xs[2], y)]
-    path += [(6.1, xs[2], y), (6.75, xs[3], y), (7.45, xs[3], y), (8.15, xs[4], y), (loop, xs[4], y)]
+        back.append((3.05 + .18 * k, (w[0] + w[1]) * xs[2] + (w[2] + w[3]) * xs[1],
+                     w[0] * (y + 23) + (w[1] + w[2]) * low + w[3] * (y + 28)))
+    path = [(0, xs[0], y), (.5, xs[0], y), (1.1, xs[1], y), (1.7, xs[1], y), (2.35, xs[2], y), (2.95, xs[2], y)]
+    path += back + [(3.95, xs[1], y), (4.7, xs[1], y), (5.3, xs[2], y), (5.95, xs[2], y), (6.6, xs[3], y)]
+    path += [(7.2, xs[3], y), (7.75, xs[3], me), (8.4, xs[3], me), (8.95, xs[3], y), (9.45, xs[3], y)]
+    path += [(10.1, xs[4], y), (loop, xs[4], y)]
     body += (f'<g class="live"><circle r="8" fill="{c["name"]}" transform="translate({xs[0]} {y})">'
              + animate("transform", [p[0] for p in path], [f"{n(p[1])} {n(p[2])}" for p in path], loop, None,
                        "animateTransform", TRANSLATE)
-             + animate("opacity", [0, .3, 9.4, 9.7, loop], ["0", "1", "1", "0", "0"], loop)
+             + animate("opacity", [0, .3, 11.2, 11.6, loop], list("01100"), loop)
              + f'</circle></g><g class="still"><circle cx="{xs[4]}" cy="{y}" r="8" fill="{c["name"]}"/></g>')
-    return svg(124, "Issue, agent, checks, review, main",
-               "An issue goes to an AI agent, then through checks and a review, and then into main. "
-               "A change that fails a check goes back to the agent.", body)
+    return svg(180, "Issue, agent, checks, review, main",
+               "An issue goes to an AI agent, then through checks and a review, and then into main. A change that fails "
+               "goes back to the agent, and a doubt comes to me.", body)
+
+
+# ---------------------------------------------------------------- what the line refuses, one row per case of linha-sandbox/test/all.sh
+
+ATTACKS = [  # the case in the test, and what it tries
+    ("login", "read my access token"), ("look", "read files off limits"), ("outside", "write outside its folder"),
+    ("git", "plant a command in git"), ("accent", "rewrite its own rules"), ("link", "link to a system file"),
+    ("lock", "hide a key in the code"), ("hidden", "disguise code as binary"), ("attributes", "hide files from review"),
+    ("red", "merge with a red test"), ("peek", "make the reviewer spy"), ("leak", "leak a token in a comment"),
+    ("reject", "merge after a no"), ("target", "switch the target branch"), ("uncarded", "start without approval"),
+    ("people", "obey a stranger"),
+]
+
+
+def attacks(c):
+    loop, first, step, rows, top, row = 20.0, .5, .24, 8, 62, 39
+    end = first + step * len(ATTACKS)
+    cross, tick = "M-7 -7L7 7M7 -7L-7 7", "M-9 0L-3 7L9 -8"
+
+    def mark(shape, x, y, colour, at):
+        pen = f'fill="none" stroke="{colour}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"'
+        shown = animate("opacity", [0, at, at + .08, loop - .7, loop - .3, loop], list("001100"), loop)
+        return (f'<g transform="translate({x} {y})"><g class="live"><circle r="3.2" fill="{c["muted"]}"/>'
+                f'<g opacity="0">{shown}<circle r="5" fill="{c["page"]}"/><path d="{shape}" {pen}/></g></g>'
+                f'<path class="still" d="{shape}" {pen}/></g>')
+
+    count = len(ATTACKS)
+    body = BOLD.draw(f"{count} attacks, {count} refused", 0, 34, 34, c["second"])
+    body += mark(tick, 507, 23, c["accent"], end + .3) + REGULAR.draw("honest change merged", 526, 32, 26, c["accent"])
+    for k, (_, text) in enumerate(ATTACKS):
+        x, y = (k // rows) * 430, top + (k % rows) * row
+        body += mark(cross, x + 11, y + 16, c["second"], first + step * k) + REGULAR.draw(text, x + 32, y + 25, 25, c["text"])
+    return svg(top + rows * row, f"{count} attacks on the line, {count} refused, and an honest change merged",
+               "What each attack tries: " + "; ".join(text for _, text in ATTACKS) + ".", body)
 
 
 OUT.mkdir(parents=True, exist_ok=True)
 for theme, colours in THEMES.items():
-    for name, draw in (("hero", hero), ("query", query), ("runs", runs), ("line", line)):
+    for name, draw in (("hero", hero), ("line", line), ("attacks", attacks), ("query", query)):
         (OUT / f"{name}-{theme}.svg").write_text(draw(colours), encoding="utf-8")
