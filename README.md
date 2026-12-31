@@ -1,70 +1,67 @@
-```bash
-┌─[filipe@andrade-dev]─[~]
-└─$ whoami
-filipe-andrade
-```
-</div>
+<p><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+  <img src="assets/hero-light.svg" width="100%" alt="Filipe Andrade, software engineer: from problem to impact. Beside the name, two mirrored trees of interaction combinators meet and cancel out, round by round, until only straight wires are left.">
+</picture></p>
 
-```bash
-┌─[filipe@andrade-dev]─[~]
-└─$ echo "Full Stack Developer | Software Engineer"
-```
-```bash
-┌─[filipe@andrade-dev]─[~]
-└─$ ls -la skills/
-```
+I take problems in production from diagnosis to fix, and I measure what changed. At Verity I work with .NET, AWS and AI. The rest of the time I do research: first on many machines sharing one computation, now on AI agents sharing one codebase.
 
-<div align="left">
+### At work
 
-| **Backend** | **Frontend** | **Frameworks** | **DevOps** | **Tools** |
-|-------------|--------------|----------------|------------|-----------|
-| ![C#](https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=c-sharp&logoColor=white) | ![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white) | ![.NET](https://img.shields.io/badge/.NET-512BD4?style=for-the-badge&logo=dotnet&logoColor=white) | ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white) | ![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white) |
-| ![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white) | ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white) | ![Spring](https://img.shields.io/badge/Spring-6DB33F?style=for-the-badge&logo=spring&logoColor=white) | ![Linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black) | ![Postman](https://img.shields.io/badge/Postman-FF6C37?style=for-the-badge&logo=postman&logoColor=white) |
-| ![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white) | ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white) | ![Angular](https://img.shields.io/badge/Angular-DD0031?style=for-the-badge&logo=angular&logoColor=white) | ![AWS](https://img.shields.io/badge/AWS-232F3E?style=for-the-badge&logo=amazon-aws&logoColor=white) | ![Swagger](https://img.shields.io/badge/Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=white) |
-| ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white) | | ![Vue.js](https://img.shields.io/badge/Vue.js-4FC08D?style=for-the-badge&logo=vue.js&logoColor=white) | ![GCP](https://img.shields.io/badge/Google_Cloud-4285F4?style=for-the-badge&logo=google-cloud&logoColor=white) | ![Notion](https://img.shields.io/badge/Notion-000000?style=for-the-badge&logo=notion&logoColor=white) |
-| ![PHP](https://img.shields.io/badge/PHP-777BB4?style=for-the-badge&logo=php&logoColor=white) | | ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB) | | |
+<p><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/query-dark.svg">
+  <img src="assets/query-light.svg" width="100%" alt="Two bars drawn to scale. Before: 8 hours 15 minutes, the full width. After: 3 minutes 30 seconds, a thin sliver.">
+</picture></p>
 
-</div>
+A critical query at Verity, before and after. The bars are to scale, and so is the clock: one second here is one hour there.
 
-```bash
-┌─[filipe@andrade-dev]─[~]
-└─$ cat stats.txt
-```
+I also built observability from end to end, cleared more than 70 vulnerabilities, took US$120–150 a month off the cloud bill, and put an AI agent on the first reply to customers.
 
-<div align="left">
+### In research: [Relativist](https://github.com/andrade-filipe/relativist)
 
-<img height="180em" src="https://github-readme-stats.vercel.app/api?username=andrade-filipe&show_icons=true&theme=dark&include_all_commits=true&count_private=true&hide_border=true&bg_color=0d1117&title_color=00ff00&text_color=ffffff&icon_color=00ff00"/>
-<img height="180em" src="https://github-readme-stats.vercel.app/api/top-langs/?username=andrade-filipe&layout=compact&langs_count=8&theme=dark&hide_border=true&bg_color=0d1117&title_color=00ff00&text_color=ffffff&icon_color=00ff00"/>
+<p><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/runs-dark.svg">
+  <img src="assets/runs-light.svg" width="100%" alt="2,760 dots in three blocks: 920 runs with 2 workers, 920 with 4 and 920 with 8. Every dot has the same colour, because no run differed from the single-machine result.">
+</picture></p>
 
-</div>
+If many machines share one computation, and each works in its own order, do you still get the answer one machine would give? My undergraduate thesis says yes, for programs that end, and Relativist tests it in Rust. Each dot is one run, checked against the single-machine result. A mismatch would be red. In 2,760 runs there is none. The workers still share one computer; separate machines come next.
 
-```bash
-┌─[filipe@andrade-dev]─[~]
-└─$ ping social-networks
-```
+[Code](https://github.com/andrade-filipe/relativist) · [Thesis (PDF, translated)](https://github.com/andrade-filipe/relativist/blob/main/docs/article_read_only/article_en_us.pdf) · [The data behind the dots](https://github.com/andrade-filipe/relativist/tree/main/reproduce_article/results/locked)
 
-<div align="left">
+<details>
+<summary>How the runs were checked</summary>
 
-[![YouTube](https://img.shields.io/badge/YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtube.com/@LovelaceSoftwares?si=Oly5-vOOQ0JDbcIk)
-[![Instagram](https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://www.instagram.com/andrade.filipe_/)
-[![Gmail](https://img.shields.io/badge/Gmail-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:dev.filipeandrade@gmail.com)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/filipe-andrade-02777123b/)
-[![GitHub](https://img.shields.io/badge/GitHub-100000?style=for-the-badge&logo=github&logoColor=white)](https://github.com/andrade-filipe)
+- 2,280 runs inside one process, and 480 as containers talking over TCP.
+- 2,220 compared by full graph isomorphism, and 540 by structural counts.
+- The check does catch bugs. It flagged 12 runs of an early v2 build, and that data is in the repository too.
 
-</div>
+</details>
 
-```bash
-┌─[filipe@andrade-dev]─[~]
-└─$ echo "Let's build amazing software together! 🚀"
-```
+### Right now: AI agents that ship
 
-<div align="left">
+<p><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/line-dark.svg">
+  <img src="assets/line-light.svg" width="100%" alt="Five stations on a line: issue, agent, checks, review, main. A change that fails a check goes back to the agent.">
+</picture></p>
 
-<img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&size=18&duration=1500&pause=1000&color=00FF00&center=true&vCenter=true&width=400&lines=Ready+to+collaborate!;Open+to+new+opportunities;Let's+connect+and+code!" alt="Call to Action" />
+I'm building this line. An agent takes an issue and opens a pull request. Then fixed checks and a separate reviewer decide whether it gets in, and a change that fails goes back. Relativist is the first repository on it, and the [shared standard](https://github.com/andrade-filipe/.github) is public.
 
-</div>
+### Also built
 
-```bash
-┌─[filipe@andrade-dev]─[~]
-└─$ _
-```
+- **[senior_ai](https://github.com/andrade-filipe/senior_ai)**: a JSON file goes in, a working AI agent comes out. It reads a medical order from an image, finds the exam codes and books the appointment, and personal data is masked twice on the way. *Python, MCP, FastAPI*
+- **[questlang-compiler](https://github.com/andrade-filipe/questlang-compiler)**: the front end of a compiler for a small language, from lexer to symbol table. *Rust*
+- **Fleet dashboard** (private): the data the owner of a transport company decides with, collected and shown in one place. *Python, Streamlit*
+- **Kairós** (private): real-time stage control for the services at my church. *JavaScript*
+
+I also write, in Portuguese: [Domain storytelling, and how it can save your software](https://portfolio.filipeandrade.dev.br/conteudo/storytelling-de-dominio).
+
+### Tools
+
+**Most days** C#, .NET, SQL, AWS, React, TypeScript, Python<br>
+**Research** Rust<br>
+**On paper** BSc in Computer Science, AWS Certified Developer – Associate
+
+### Talk to me
+
+[LinkedIn](https://www.linkedin.com/in/filipe-andrade-tech/) · [Portfolio](https://portfolio.filipeandrade.dev.br) · [Websites, data and AI for your business (in Portuguese)](https://filipeandrade.dev.br)
+
+<!-- The images are drawn by assets/build.py. No external service: nothing here breaks when someone else's server stops. -->
