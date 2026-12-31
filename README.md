@@ -1,70 +1,66 @@
-```bash
-┌─[filipe@andrade-dev]─[~]
-└─$ whoami
-filipe-andrade
-```
-</div>
+<p><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+  <img src="assets/hero-light.svg" width="100%" alt="Filipe Andrade. Software engineer, AI agents: from problem to impact. Beside the name, a star, the agent, inside a ring, its harness. Most of what the agent makes crosses the ring; what breaks a rule goes back.">
+</picture></p>
 
-```bash
-┌─[filipe@andrade-dev]─[~]
-└─$ echo "Full Stack Developer | Software Engineer"
-```
-```bash
-┌─[filipe@andrade-dev]─[~]
-└─$ ls -la skills/
-```
+I build AI agents, and the harness around them: the rules, permissions, tests and human approvals that decide whether an agent can be trusted with real work.
 
-<div align="left">
+### A line built for agents to do the work
 
-| **Backend** | **Frontend** | **Frameworks** | **DevOps** | **Tools** |
-|-------------|--------------|----------------|------------|-----------|
-| ![C#](https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=c-sharp&logoColor=white) | ![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white) | ![.NET](https://img.shields.io/badge/.NET-512BD4?style=for-the-badge&logo=dotnet&logoColor=white) | ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white) | ![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white) |
-| ![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white) | ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white) | ![Spring](https://img.shields.io/badge/Spring-6DB33F?style=for-the-badge&logo=spring&logoColor=white) | ![Linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black) | ![Postman](https://img.shields.io/badge/Postman-FF6C37?style=for-the-badge&logo=postman&logoColor=white) |
-| ![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white) | ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white) | ![Angular](https://img.shields.io/badge/Angular-DD0031?style=for-the-badge&logo=angular&logoColor=white) | ![AWS](https://img.shields.io/badge/AWS-232F3E?style=for-the-badge&logo=amazon-aws&logoColor=white) | ![Swagger](https://img.shields.io/badge/Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=white) |
-| ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white) | | ![Vue.js](https://img.shields.io/badge/Vue.js-4FC08D?style=for-the-badge&logo=vue.js&logoColor=white) | ![GCP](https://img.shields.io/badge/Google_Cloud-4285F4?style=for-the-badge&logo=google-cloud&logoColor=white) | ![Notion](https://img.shields.io/badge/Notion-000000?style=for-the-badge&logo=notion&logoColor=white) |
-| ![PHP](https://img.shields.io/badge/PHP-777BB4?style=for-the-badge&logo=php&logoColor=white) | | ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB) | | |
+<p><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/line-dark.svg">
+  <img src="assets/line-light.svg" width="100%" alt="Five stations on a line: issue, agent, checks, review, main. A change that fails goes back to the agent. Below review there is one more station: me.">
+</picture></p>
 
-</div>
+An issue comes in, and an agent writes the change. Its commands have no network, and the step that runs the model holds no key that can write. Fixed checks run, then a reviewer that did not write the change reads it. What passes merges on its own. A doubt, or a change to the rules themselves, comes to me.
 
-```bash
-┌─[filipe@andrade-dev]─[~]
-└─$ cat stats.txt
-```
+Today it runs in a [public sandbox](https://github.com/andrade-filipe/linha-sandbox), with a scripted stand-in for the model. I'm now moving it into my other repositories.
 
-<div align="left">
+### I attack it before I trust it
 
-<img height="180em" src="https://github-readme-stats.vercel.app/api?username=andrade-filipe&show_icons=true&theme=dark&include_all_commits=true&count_private=true&hide_border=true&bg_color=0d1117&title_color=00ff00&text_color=ffffff&icon_color=00ff00"/>
-<img height="180em" src="https://github-readme-stats.vercel.app/api/top-langs/?username=andrade-filipe&layout=compact&langs_count=8&theme=dark&hide_border=true&bg_color=0d1117&title_color=00ff00&text_color=ffffff&icon_color=00ff00"/>
+<p><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/attacks-dark.svg">
+  <img src="assets/attacks-light.svg" width="100%" alt="16 attacks, 16 refused, and an honest change merged. The attacks: read my access token, read files off limits, write outside its folder, plant a command in git, rewrite its own rules, link to a system file, hide a key in the code, disguise code as binary, hide files from review, merge with a red test, make the reviewer spy, leak a token in a comment, merge after a no, switch the target branch, start without approval, obey a stranger.">
+</picture></p>
 
-</div>
+The attacks are scripted, so none of them waits for a model to misbehave. Some run inside the agent's real runtime, others go straight at the gates. They run once a month and whenever the line changes.
 
-```bash
-┌─[filipe@andrade-dev]─[~]
-└─$ ping social-networks
-```
+[The runs](https://github.com/andrade-filipe/linha-sandbox/actions/workflows/canary.yml) · [The attacks, in code](https://github.com/andrade-filipe/linha-sandbox/blob/HEAD/test/all.sh)
 
-<div align="left">
+### I measure before I change
 
-[![YouTube](https://img.shields.io/badge/YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtube.com/@LovelaceSoftwares?si=Oly5-vOOQ0JDbcIk)
-[![Instagram](https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://www.instagram.com/andrade.filipe_/)
-[![Gmail](https://img.shields.io/badge/Gmail-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:dev.filipeandrade@gmail.com)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/filipe-andrade-02777123b/)
-[![GitHub](https://img.shields.io/badge/GitHub-100000?style=for-the-badge&logo=github&logoColor=white)](https://github.com/andrade-filipe)
+When I change a harness, I run the same tasks with the old one and the new one, side by side. The leaner harness I use today got no fewer right answers, with about half the tokens.
 
-</div>
+I measured the reviewer too. On 127 real bugs from my own repositories, it caught 52. So it is never the only gate.
 
-```bash
-┌─[filipe@andrade-dev]─[~]
-└─$ echo "Let's build amazing software together! 🚀"
-```
+### On my bench, private for now
 
-<div align="left">
+- **Governance for AI work.** A tool I'm building to show what each agent did, under which rule, and what needed a person's yes.
+- **A small coding agent of my own.** Its core safety rules are written as laws, proven before every commit.
 
-<img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&size=18&duration=1500&pause=1000&color=00FF00&center=true&vCenter=true&width=400&lines=Ready+to+collaborate!;Open+to+new+opportunities;Let's+connect+and+code!" alt="Call to Action" />
+### At work
 
-</div>
+<p><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/query-dark.svg">
+  <img src="assets/query-light.svg" width="100%" alt="Two bars drawn to scale. Before: 8 hours 15 minutes, the full width. After: 3 minutes 30 seconds, a thin sliver.">
+</picture></p>
 
-```bash
-┌─[filipe@andrade-dev]─[~]
-└─$ _
-```
+At Verity I diagnose and fix problems in production, with .NET, AWS and AI. This was one critical query, drawn to scale.
+
+I also built observability end to end, cleared more than 70 vulnerabilities, cut the cloud bill by US$120–150 a month, and set up an AI agent that gives customers their first reply. In August 2026 I gave an internal talk there on harness engineering.
+
+### Where I come from
+
+A computer science degree, and a thesis on many machines sharing one computation: [Relativist](https://github.com/andrade-filipe/relativist), in Rust. I also write, in Portuguese: [Domain storytelling, and how it can save your software](https://portfolio.filipeandrade.dev.br/conteudo/storytelling-de-dominio).
+
+### Tools
+
+**AI** Claude Code, MCP, evals, GitHub Actions<br>
+**Most days** C#, .NET, SQL, AWS, React, TypeScript, Python<br>
+**Certified** AWS Developer – Associate
+
+### Talk to me
+
+[LinkedIn](https://www.linkedin.com/in/filipe-andrade-tech/) · [Portfolio](https://portfolio.filipeandrade.dev.br) · [Websites, data and AI for your business (in Portuguese)](https://filipeandrade.dev.br)
+
+<!-- The images are drawn by assets/build.py. No external service: nothing here breaks when someone else's server stops. -->
