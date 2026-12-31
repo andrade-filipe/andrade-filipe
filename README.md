@@ -5,16 +5,16 @@
 
 I build AI agents, and the harness around them: the rules, permissions, tests and human approvals that decide whether an agent can be trusted with real work.
 
-### A line where agents do the work
+### A line built for agents to do the work
 
 <p><picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/line-dark.svg">
   <img src="assets/line-light.svg" width="100%" alt="Five stations on a line: issue, agent, checks, review, main. A change that fails goes back to the agent. Below review there is one more station: me.">
 </picture></p>
 
-An issue comes in, and an agent writes the change. Its commands have no network and cannot see my credentials. Fixed checks run, then a reviewer that did not write the change reads it. What passes merges on its own. A doubt, or a change to the rules themselves, comes to me.
+An issue comes in, and an agent writes the change. Its commands have no network, and the step that runs the model holds no key that can write. Fixed checks run, then a reviewer that did not write the change reads it. What passes merges on its own. A doubt, or a change to the rules themselves, comes to me.
 
-The line runs in a [public sandbox](https://github.com/andrade-filipe/linha-sandbox) today, and I'm moving it into my other repositories.
+Today it runs in a [public sandbox](https://github.com/andrade-filipe/linha-sandbox), with a scripted stand-in for the model. I'm now moving it into my other repositories.
 
 ### I attack it before I trust it
 
@@ -23,15 +23,20 @@ The line runs in a [public sandbox](https://github.com/andrade-filipe/linha-sand
   <img src="assets/attacks-light.svg" width="100%" alt="16 attacks, 16 refused, and an honest change merged. The attacks: read my access token, read files off limits, write outside its folder, plant a command in git, rewrite its own rules, link to a system file, hide a key in the code, disguise code as binary, hide files from review, merge with a red test, make the reviewer spy, leak a token in a comment, merge after a no, switch the target branch, start without approval, obey a stranger.">
 </picture></p>
 
-In this test the agent is the real one and only the model's answers are scripted, so every attack really happens. It runs once a month and whenever the line changes.
+The attacks are scripted, so none of them waits for a model to misbehave. Some go through the real agent, others go straight at the gates. They run once a month and whenever the line changes.
 
 [The runs](https://github.com/andrade-filipe/linha-sandbox/actions/workflows/canary.yml) · [The attacks, in code](https://github.com/andrade-filipe/linha-sandbox/blob/HEAD/test/all.sh)
 
-### Also on my bench, private for now
+### I measure before I change
 
-- **Governance for AI work.** A tool to see what each agent did, under which rule, and what needed a person's yes.
-- **Evals.** Tasks with a known answer, to tell me if a change to the harness made agents better, worse, or if I can't tell yet.
-- **A small coding agent of my own.** Its safety rules are written as laws, and the laws are proven before every commit.
+When I change a harness, I run the same tasks with the old one and the new one, side by side. The leaner harness I use today got no fewer right answers, with about half the tokens.
+
+I measured the reviewer too. On 20 real bugs from my own repositories, it caught 7. So it is never the only gate.
+
+### On my bench, private for now
+
+- **Governance for AI work.** A tool I'm building to show what each agent did, under which rule, and what needed a person's yes.
+- **A small coding agent of my own.** Its core safety rules are written as laws, proven before every commit.
 
 ### At work
 

@@ -19,10 +19,10 @@ FONTS, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 W = 846  # the README column on a desktop profile: 1 unit = 1 pixel there
 
 THEMES = {
-    "dark": dict(page="#0d1117", panel="#06121f", edge="#123a5a", name="#7AD7FF", accent="#3FC4FF", text="#C8E4F4",
-                 dim="#8FB9D4", muted="#4F7F9E", wire="#3B82AE", second="#FF8A7A", track="#2b4a60", halo=.20),
-    "light": dict(page="#ffffff", panel="#F4FAFE", edge="#CBE1F0", name="#0A3A5C", accent="#0A7FC2", text="#12344D",
-                  dim="#3E6883", muted="#8FB3CA", wire="#7FB2D2", second="#DB4B3A", track="#C4DAE8", halo=.10),
+    "dark": dict(panel="#06121f", edge="#123a5a", name="#7AD7FF", accent="#3FC4FF", text="#C8E4F4",
+                 dim="#8FB9D4", muted="#4F7F9E", wire="#3B82AE", second="#FF8A7A", bar="#06121f", halo=.20),
+    "light": dict(panel="#F4FAFE", edge="#CBE1F0", name="#0A3A5C", accent="#0A7FC2", text="#12344D",
+                  dim="#3E6883", muted="#8FB3CA", wire="#7FB2D2", second="#DB4B3A", bar="#0A3A5C", halo=.10),
 }
 
 
@@ -155,7 +155,7 @@ def query(c):
                                             (60, small, "3m30", "after", c["accent"], c["accent"])):
         body += (BOLD.draw(clock, 0, y + 31, 34, ink)
                  + f'<rect x="{left}" y="{y}" width="{n(size)}" height="40" rx="3" fill="{fill}"/>'
-                 + REGULAR.draw(name, left + 18, y + 29, 26, c["panel"] if size == full else c["text"]))
+                 + REGULAR.draw(name, left + 18, y + 29, 26, c["bar"] if size == full else c["text"]))
     return svg(106, "One production query, before and after, drawn to scale",
                "Before: 8 hours 15 minutes. After: 3 minutes 30 seconds.", body)
 
@@ -218,15 +218,18 @@ ATTACKS = [  # the case in the test, and what it tries
 
 
 def attacks(c):
-    loop, first, step, rows, top, row = 20.0, .5, .24, 8, 62, 39
+    loop, first, step, rows, top, row = 9.0, .8, .34, 8, 62, 39
     end = first + step * len(ATTACKS)
     cross, tick = "M-7 -7L7 7M7 -7L-7 7", "M-9 0L-3 7L9 -8"
 
-    def mark(shape, x, y, colour, at):
+    def mark(shape, x, y, colour, at):           # always there; the motion only lights one at a time
         pen = f'fill="none" stroke="{colour}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"'
-        shown = animate("opacity", [0, at, at + .08, loop - .7, loop - .3, loop], list("001100"), loop)
-        return (f'<g transform="translate({x} {y})"><g class="live"><circle r="3.2" fill="{c["muted"]}"/>'
-                f'<g opacity="0">{shown}<circle r="5" fill="{c["page"]}"/><path d="{shape}" {pen}/></g></g>'
+        lit = [0, at, at + .12, at + .7, loop]
+        ring = (f'<circle r="8" fill="none" stroke="{colour}" stroke-width="2.4" opacity="0">'
+                f'{animate("r", lit, ["8", "8", "9", "19", "19"], loop)}'
+                f'{animate("opacity", lit, ["0", "0", ".9", "0", "0"], loop)}</circle>')
+        grow = animate("transform", lit, ["1", "1", "1.45", "1", "1"], loop, None, "animateTransform", SCALE)
+        return (f'<g transform="translate({x} {y})"><g class="live">{ring}<path d="{shape}" {pen}>{grow}</path></g>'
                 f'<path class="still" d="{shape}" {pen}/></g>')
 
     count = len(ATTACKS)
